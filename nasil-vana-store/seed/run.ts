@@ -17,12 +17,14 @@ import { sql as dsql } from "drizzle-orm";
 import { createDb } from "../src/db/client";
 import * as s from "../src/db/schema";
 import { processAndStoreImage, type ProcessedImage } from "../src/lib/images";
-import { CROPS } from "./crops";
 import { editorialGrade } from "./grade";
-import { SEED_CATEGORIES, SEED_COLORS, SEED_PRODUCTS, SEED_SIZES } from "./catalog";
+import { SEED } from "./brand-seed";
+import { brand } from "../src/brand";
 import { FAQ_TEMPLATES, PAGE_TEMPLATES, SIZE_GUIDE_PAGE } from "./pages";
 
 const reset = process.argv.includes("--reset");
+const CROPS = SEED.crops.filter((c) => !SEED.skipMedia?.includes(c.out));
+const SEED_PRODUCTS = SEED.products;
 
 /** Grava as variações da foto em public/media/<chave>/ (servidas como arquivos estáticos). */
 const writePublic = async (key: string, body: Buffer) => {
@@ -34,7 +36,7 @@ const writePublic = async (key: string, body: Buffer) => {
 async function buildSeedImages() {
   const out = new Map<string, ProcessedImage>();
   for (const c of CROPS) {
-    const buf = await sharp(`seed/originals/${c.src}`)
+    const buf = await sharp(`${SEED.originalsDir}/${c.src}`)
       .extract({ left: c.left, top: c.top, width: c.width, height: c.height })
       .png()
       .toBuffer();
@@ -93,17 +95,17 @@ async function main() {
     /* Taxonomia ------------------------------------------------------------ */
     const cats = await db
       .insert(s.categories)
-      .values(SEED_CATEGORIES.map((c, i) => ({ ...c, sortOrder: i })))
+      .values(SEED.categories.map((c, i) => ({ ...c, sortOrder: i })))
       .returning();
     const catBySlug = new Map(cats.map((c) => [c.slug, c.id]));
 
     const cols = await db
       .insert(s.colors)
-      .values(SEED_COLORS.map((c, i) => ({ name: c.name, hex: c.hex ?? null, swatch: c.swatch ?? null, sortOrder: i })))
+      .values(SEED.colors.map((c, i) => ({ name: c.name, hex: c.hex ?? null, swatch: c.swatch ?? null, sortOrder: i })))
       .returning();
     const colorByName = new Map(cols.map((c) => [c.name, c.id]));
 
-    const szs = await db.insert(s.sizes).values(SEED_SIZES.map((label, i) => ({ label, sortOrder: i }))).returning();
+    const szs = await db.insert(s.sizes).values(SEED.sizes.map((label, i) => ({ label, sortOrder: i }))).returning();
     const sizeByLabel = new Map(szs.map((z) => [z.label, z.id]));
 
     /* Produtos ------------------------------------------------------------- */
@@ -125,7 +127,7 @@ async function main() {
           isNew: p.isNew ?? false,
           imageNotice: "Imagens de divulgação. Cores e detalhes podem variar levemente em relação à peça.",
           internalNotes: p.internalNotes,
-          brand: "Nasil Vana Store",
+          brand: brand.name,
           sortOrder: order++,
           publishedAt: p.status === "active" ? new Date() : null,
         })
@@ -146,7 +148,7 @@ async function main() {
             productId: prod.id,
             colorId: v.color ? colorByName.get(v.color)! : null,
             sizeId: v.size ? sizeByLabel.get(v.size)! : null,
-            sku: `NV-${p.slug.split("-").map((w) => w[0]).join("").toUpperCase()}-${String(order).padStart(2, "0")}${i + 1}`,
+            sku: `${brand.skuPrefix}-${p.slug.split("-").map((w) => w[0]).join("").toUpperCase()}-${String(order).padStart(2, "0")}${i + 1}`,
             // Pôster não informa quantidade: 1 un. por variação anunciada. Rascunhos ficam com 0.
             stock: p.status === "active" ? (v.stock ?? 1) : 0,
           })),
@@ -156,74 +158,43 @@ async function main() {
     console.log(`${SEED_PRODUCTS.length} produtos cadastrados`);
 
     /* Banners --------------------------------------------------------------- */
-    await db.insert(s.banners).values([
-      {
-        placement: "hero",
-        eyebrow: "Alfaiataria · Corsets · Vestidos",
-        title: "Sofisticação que impõe presença.",
-        subtitle: "Elegância em cada detalhe. Poder em cada escolha.",
-        ctaLabel: "Explorar a loja",
-        ctaHref: "/loja",
-        mediaId: mediaByCrop.get("fivela-azul")!,
-        secondaryMediaId: mediaByCrop.get("fivela-bege")!,
-        sortOrder: 0,
-      },
-      {
-        placement: "campaign",
-        eyebrow: "Coleção de corsets",
-        title: "Renda que valoriza.",
-        subtitle: "Femininos e cheios de charme — em renda, jacquard e estampas florais.",
-        ctaLabel: "Ver corsets",
-        ctaHref: "/loja/corsets",
-        mediaId: mediaByCrop.get("corset-renda-preto-modelo")!,
-        secondaryMediaId: mediaByCrop.get("corset-floral-colorido-produto")!,
-        sortOrder: 0,
-      },
-      {
-        placement: "campaign",
-        eyebrow: "Para o trabalho e além",
-        title: "Do escritório ao evento.",
-        subtitle: "Peças de alfaiataria e vestidos estruturados para quem escolhe se destacar.",
-        ctaLabel: "Ver vestidos",
-        ctaHref: "/loja/vestidos",
-        mediaId: mediaByCrop.get("vestido-offwhite")!,
-        secondaryMediaId: mediaByCrop.get("colete-berinjela")!,
-        sortOrder: 1,
-      },
-    ]);
+    await db.insert(s.banners).values(
+      SEED.banners.map((b, i) => ({
+        placement: b.placement,
+        eyebrow: b.eyebrow,
+        title: b.title,
+        subtitle: b.subtitle,
+        ctaLabel: b.ctaLabel,
+        ctaHref: b.ctaHref,
+        mediaId: mediaByCrop.get(b.media)!,
+        secondaryMediaId: mediaByCrop.get(b.secondary)!,
+        sortOrder: b.placement === "hero" ? 0 : i - 1,
+      })),
+    );
 
     /* Páginas e FAQ -------------------------------------------------------- */
     await db.insert(s.pages).values([...PAGE_TEMPLATES, SIZE_GUIDE_PAGE]);
     await db.insert(s.faqs).values(FAQ_TEMPLATES.map((f, i) => ({ ...f, sortOrder: i })));
 
     /* Frete (INATIVO até a proprietária configurar preços e endereço) ------- */
-    await db.insert(s.shippingMethods).values([
-      {
-        name: "Retirada na loja",
-        description: "Retire seu pedido na loja em Sinop após a confirmação do pagamento.",
-        type: "pickup",
-        priceCents: 0,
-        eta: "Disponível após confirmação",
-        active: false,
-        sortOrder: 0,
-      },
-      {
-        name: "Entrega em Sinop",
-        description: "Entrega local dentro de Sinop, MT.",
-        type: "local_delivery",
-        priceCents: 0,
-        cepRanges: "78550000-78559999",
-        eta: "A definir",
-        active: false,
-        sortOrder: 1,
-      },
-    ]);
+    await db.insert(s.shippingMethods).values(
+      SEED.shipping.map((m, i) => ({
+        name: m.name,
+        description: m.description,
+        type: m.type,
+        priceCents: m.priceCents ?? 0,
+        cepRanges: m.cepRanges ?? null,
+        eta: m.eta,
+        active: SEED.shippingActive,
+        sortOrder: i,
+      })),
+    );
 
     /* Configurações ---------------------------------------------------------- */
     await db
       .insert(s.settings)
       .values([
-        { key: "store", value: { name: "Nasil Vana Store", addressCity: "Sinop", addressState: "MT", tagline: "Moda que valoriza você." } },
+        { key: "store", value: { name: brand.name, addressCity: brand.city, addressState: brand.state, tagline: SEED.tagline } },
         { key: "commerce", value: {} },
         { key: "seo", value: {} },
         { key: "announcement", value: { enabled: false } },
@@ -233,7 +204,7 @@ async function main() {
     console.log("Seed concluído.");
     const drafts = SEED_PRODUCTS.filter((p) => p.status !== "active").map((p) => `  - ${p.name} (${p.status})`);
     console.log(`\nProdutos que precisam de informação antes de publicar:\n${drafts.join("\n")}`);
-    console.log("\nFrete está DESATIVADO até você configurar valores em Painel → Frete.");
+    if (!SEED.shippingActive) console.log("\nFrete está DESATIVADO até você configurar valores em Painel → Frete.");
   } finally {
     await sql.end();
   }

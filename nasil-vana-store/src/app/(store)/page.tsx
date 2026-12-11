@@ -16,12 +16,12 @@ import { Monogram } from "@/components/brand/logo";
 import { IconArrow, IconLock, IconReturn, IconChat, IconPin, IconInstagram } from "@/components/ui/icons";
 import { JsonLd } from "@/components/seo/json-ld";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/seo";
+import { brand, waGreeting } from "@/brand";
 
 // Metadados estáticos: entram já no HTML inicial (Google, WhatsApp e Instagram leem sem esperar o streaming).
 export const metadata: Metadata = {
-  title: { absolute: "Nasil Vana Store — Moda feminina em Sinop, MT" },
-  description:
-    "Moda feminina com elegância e personalidade: corsets, vestidos, conjuntos e alfaiataria. Loja em Sinop, MT, com compra online e pagamento seguro.",
+  title: { absolute: brand.seoTitle },
+  description: brand.seoDescription,
   alternates: { canonical: "/" },
 };
 
@@ -89,7 +89,7 @@ async function Home() {
   const s = settings.store;
   const hero = banners.hero;
   const [campaignA, campaignB] = banners.campaigns;
-  const wa = whatsappLink(s.whatsapp, "Olá! Vim pelo site da Nasil Vana Store.");
+  const wa = whatsappLink(s.whatsapp, waGreeting());
   const ig = s.instagram ? s.instagram.replace(/^@/, "") : null;
   const hasPickup = shipping.some((m) => m.type === "pickup");
   const hasDelivery = shipping.some((m) => m.type !== "pickup");
@@ -110,7 +110,7 @@ async function Home() {
                 className="eyebrow fade-up absolute -right-7 top-1/2 hidden origin-right -rotate-90 whitespace-nowrap text-stone xl:block"
                 style={{ ["--d" as string]: 900 }}
               >
-                Nasil Vana · {s.addressCity}, {s.addressState}
+                {brand.heroSide} · {s.addressCity}, {s.addressState}
               </p>
             </div>
 
@@ -152,7 +152,7 @@ async function Home() {
         <div className="marquee-track flex w-max animate-[marquee_38s_linear_infinite] whitespace-nowrap">
           {[0, 1].map((k) => (
             <div key={k} className="flex items-center">
-              {[...categoryCards.map((c) => c.name), "Moda feminina", `${s.addressCity}, ${s.addressState}`, "Compra online segura"].map((t, i) => (
+              {[...categoryCards.map((c) => c.name), ...brand.marquee, `${s.addressCity}, ${s.addressState}`, "Compra online segura"].map((t, i) => (
                 <span key={`${k}-${i}`} className="flex items-center">
                   <span className="serif px-8 text-2xl italic sm:text-3xl">{t}</span>
                   <span className="h-1.5 w-1.5 rotate-45 bg-suede" />
@@ -171,7 +171,7 @@ async function Home() {
             eyebrow="Seleção"
             title={
               <span id="sel-title">
-                Escolhidas <em>para você</em>
+                {brand.sectionTitles.featured[0]} <em>{brand.sectionTitles.featured[1]}</em>
               </span>
             }
             href="/loja"
@@ -249,7 +249,7 @@ async function Home() {
       {/* =========================== CATEGORIAS =========================== */}
       {categoryCards.length > 0 && (
         <section className="mx-auto max-w-[1600px] px-[var(--gutter)] pt-28 sm:pt-36" aria-labelledby="cat-title">
-          <SectionHead index="02" eyebrow="Categorias" title={<span id="cat-title">Explore <em>por estilo</em></span>} />
+          <SectionHead index="02" eyebrow="Categorias" title={<span id="cat-title">{brand.sectionTitles.categories[0]} <em>{brand.sectionTitles.categories[1]}</em></span>} />
           <CategoryIndex categories={categoryCards} />
         </section>
       )}
@@ -258,7 +258,7 @@ async function Home() {
       {fresh.length > 0 && (
         <section className="pt-28 sm:pt-36" aria-labelledby="new-title">
           <div className="mx-auto max-w-[1600px] px-[var(--gutter)]">
-            <SectionHead index="03" eyebrow="Novidades" title={<span id="new-title">Acabaram <em>de chegar</em></span>} href="/loja?ordem=novidades" cta="Ver novidades" />
+            <SectionHead index="03" eyebrow="Novidades" title={<span id="new-title">{brand.sectionTitles.fresh[0]} <em>{brand.sectionTitles.fresh[1]}</em></span>} href="/loja?ordem=novidades" cta="Ver novidades" />
           </div>
           <Rail label="Novidades">
             {fresh.map((p, i) => (
@@ -311,7 +311,7 @@ async function Home() {
           <span className="h-px w-8 bg-suede" /> {s.name}
         </p>
         <p className="display scroll-words relative mt-8 max-w-5xl text-[clamp(2rem,4.6vw,4.4rem)] leading-[1.08]">
-          {"Peças escolhidas para mulheres que se vestem para si mesmas — com elegância, personalidade e a confiança de quem sabe o que quer."
+          {brand.manifesto
             .split(" ")
             .map((w, i) => (
               <span key={i}>{w} </span>
@@ -362,9 +362,9 @@ async function Home() {
               : { icon: <IconChat size={22} />, t: "Atendimento próximo", d: "Dúvidas sobre tamanho ou pedido? Fale com a nossa equipe.", href: "/contato" },
             {
               icon: <IconPin size={22} />,
-              t: hasPickup ? "Retire em Sinop" : `De ${s.addressCity}, ${s.addressState}`,
+              t: hasPickup ? `Retire em ${s.addressCity}` : `De ${s.addressCity}, ${s.addressState}`,
               d: hasPickup
-                ? `Retire seu pedido na loja sem custo após a confirmação do pagamento.`
+                ? `Retire seu pedido sem custo após a confirmação do pagamento.`
                 : hasDelivery
                   ? "Entrega com valor e prazo calculados no checkout para o seu CEP."
                   : "Uma loja local com atendimento de verdade.",

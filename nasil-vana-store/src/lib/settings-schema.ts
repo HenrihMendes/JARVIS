@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { brand } from "@/brand";
 
 /**
  * Configurações editáveis no painel (Configurações).
@@ -7,7 +8,7 @@ import { z } from "zod";
 const opt = z.string().trim().max(500).optional().default("");
 
 export const storeSettingsSchema = z.object({
-  name: z.string().trim().min(1).max(80).default("Nasil Vana Store"),
+  name: z.string().trim().min(1).max(80).default(brand.name),
   tagline: opt,
   legalName: opt,
   cnpj: opt,
@@ -19,8 +20,8 @@ export const storeSettingsSchema = z.object({
   addressNumber: opt,
   addressComplement: opt,
   addressDistrict: opt,
-  addressCity: z.string().trim().max(80).default("Sinop"),
-  addressState: z.string().trim().max(2).default("MT"),
+  addressCity: z.string().trim().max(80).default(brand.city),
+  addressState: z.string().trim().max(2).default(brand.state),
   addressCep: opt,
   showAddress: z.boolean().default(false),
   openingHours: opt,
@@ -35,7 +36,7 @@ export const commerceSettingsSchema = z.object({
   installmentNote: opt,
   reservationMinutes: z.number().int().min(15).max(1440).default(60),
   acceptBoleto: z.boolean().default(false),
-  statementDescriptor: z.string().trim().max(13).default("NASILVANA"),
+  statementDescriptor: z.string().trim().max(13).default(brand.statementDescriptor),
   lowStockThreshold: z.number().int().min(0).max(50).default(2),
   showLowStock: z.boolean().default(true),
   requireCpf: z.boolean().default(true),
@@ -44,14 +45,12 @@ export const commerceSettingsSchema = z.object({
 });
 
 export const seoSettingsSchema = z.object({
-  defaultTitle: z.string().trim().max(70).default("Nasil Vana Store — Moda feminina em Sinop, MT"),
+  defaultTitle: z.string().trim().max(70).default(brand.seoTitle),
   defaultDescription: z
     .string()
     .trim()
     .max(170)
-    .default(
-      "Moda feminina com elegância e personalidade: corsets, vestidos, conjuntos e alfaiataria. Loja em Sinop, MT, com compra online e pagamento seguro.",
-    ),
+    .default(brand.seoDescription),
   googleSiteVerification: opt,
   ga4MeasurementId: opt,
   merchantFeedEnabled: z.boolean().default(true),

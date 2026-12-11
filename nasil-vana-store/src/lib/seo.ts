@@ -2,6 +2,7 @@ import type { AllSettings } from "./settings-schema";
 import type { ProductDetail } from "./catalog";
 import { mediaSrc, largest } from "./media-url";
 import { onlyDigits } from "./br";
+import { brand } from "@/brand";
 
 /**
  * Dados estruturados Schema.org. Regra: nunca declarar o que não é verdade —
@@ -21,8 +22,8 @@ export function organizationJsonLd(s: AllSettings) {
     name: st.name,
     ...(st.legalName ? { legalName: st.legalName } : {}),
     url: SITE_URL,
-    logo: absolute("/icon-512.png"),
-    image: absolute("/og-default.jpg"),
+    logo: absolute(brand.assets.icon512),
+    image: absolute(brand.assets.og),
     ...(st.email ? { email: st.email } : {}),
     ...(st.phone || st.whatsapp ? { telephone: `+55${onlyDigits(st.phone || st.whatsapp).replace(/^55/, "")}` } : {}),
     ...(sameAs.length ? { sameAs } : {}),

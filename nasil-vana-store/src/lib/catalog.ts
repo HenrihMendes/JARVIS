@@ -250,6 +250,15 @@ export async function getHomeData() {
     looks.push({ product: c, image: img });
     if (looks.length === 4) break;
   }
+  // Poucas categorias com fotos verticais: completa com outros looks verticais, mesmo repetindo categoria.
+  if (looks.length < 3) {
+    for (const c of available) {
+      const img = tallest(c);
+      if (!img || img.height / img.width < 1.6 || looks.some((l) => l.product.id === c.id)) continue;
+      looks.push({ product: c, image: img });
+      if (looks.length === 4) break;
+    }
+  }
   const categoryCards = categories
     .map((cat) => {
       const products = available.filter((p) => p.categorySlug === cat.slug);

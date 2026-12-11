@@ -7,6 +7,7 @@ import { useCart } from "@/components/cart/cart-context";
 import { Picture } from "@/components/ui/picture";
 import { IconLock, IconChevron, IconCheck } from "@/components/ui/icons";
 import { formatBRL } from "@/lib/money";
+import { brand } from "@/brand";
 import { formatCEP, formatCPF, formatPhoneBR, onlyDigits, UF } from "@/lib/br";
 
 type Props = { requireCpf: boolean; paymentsReady: boolean; whatsappHref: string | null; acceptBoleto: boolean };
@@ -237,7 +238,11 @@ export function CheckoutForm({ requireCpf, paymentsReady, whatsappHref, acceptBo
 
         {!paymentsReady && (
           <div role="alert" className="mb-10 border border-warn/40 bg-warn/5 p-5 text-sm text-ink-2">
-            <strong className="font-medium">Pagamento online em configuração.</strong> A loja ainda está ativando o Mercado Pago. Você pode tirar dúvidas e finalizar sua compra
+            {brand.demo ? (
+              <><strong className="font-medium">Versão de apresentação.</strong> Esta é uma prévia da loja: preços e estoque são ilustrativos e o pagamento está desativado. Você pode tirar dúvidas e fazer seu pedido</>
+            ) : (
+              <><strong className="font-medium">Pagamento online em configuração.</strong> A loja ainda está ativando o Mercado Pago. Você pode tirar dúvidas e finalizar sua compra</>
+            )}
             {whatsappHref ? (
               <>
                 {" "}

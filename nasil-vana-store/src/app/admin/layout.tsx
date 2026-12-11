@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { brand, waGreeting } from "@/brand";
 
 export const metadata: Metadata = {
-  title: { default: "Painel", template: "%s · Painel Nasil Vana" },
+  title: { default: "Painel", template: `%s · Painel ${brand.shortName}` },
   robots: { index: false, follow: false, nocache: true },
 };
 

@@ -6,8 +6,9 @@ import { randomToken } from "@/lib/crypto";
 import { rateLimit } from "@/lib/rate-limit";
 import { clientIpHash } from "@/lib/request";
 import { normalizeEmail } from "@/lib/text";
+import { brand, waGreeting } from "@/brand";
 
-const CONSENT_TEXT = "Aceito receber novidades e ofertas da Nasil Vana Store por e-mail. Posso cancelar quando quiser.";
+const CONSENT_TEXT = `Aceito receber novidades e ofertas da ${brand.name} por e-mail. Posso cancelar quando quiser.`;
 
 const input = z.object({
   email: z.string().trim().max(160).email(),

@@ -1,16 +1,5 @@
-/**
- * Modelos iniciais das páginas institucionais.
- *
- * ATENÇÃO: são MODELOS. Os campos entre {{chaves}} são preenchidos automaticamente com os
- * dados cadastrados em Painel → Configurações. Enquanto não forem preenchidos, a página
- * exibe "[informação pendente]". Revise com um(a) advogado(a) antes de publicar a loja.
- */
-export const PAGE_TEMPLATES: { slug: string; title: string; seoDescription: string; body: string }[] = [
-  {
-    slug: "nossa-historia",
-    title: "Nossa história",
-    seoDescription: "Conheça a Nasil Vana Store, moda feminina com elegância e personalidade em Sinop, MT.",
-    body: `## Moda que valoriza você
+import { brand } from "../src/brand";
+const NASILVANA_STORY = `## Moda que valoriza você
 
 A {{loja.nome}} é uma loja de moda feminina de {{loja.cidade}}, {{loja.uf}}, dedicada a peças que unem elegância, personalidade e conforto — da alfaiataria para o trabalho aos corsets para a noite.
 
@@ -22,12 +11,40 @@ Cada peça é escolhida pensando na mulher que quer se sentir bem vestida em tod
 - **Atendimento próximo:** tire dúvidas de tamanho e combinação diretamente com a nossa equipe.
 - **Compra segura:** pagamento processado pelo Mercado Pago, sem que os dados do seu cartão passem pela nossa loja.
 
-<!-- Proprietária: conte aqui como a loja começou, quem está por trás dela e o que a inspira. Este comentário não aparece no site. -->`,
+<!-- Proprietária: conte aqui como a loja começou, quem está por trás dela e o que a inspira. Este comentário não aparece no site. -->`;
+
+const GIRASSOL_STORY = `## Moda íntima para toda a família
+
+A {{loja.nome}} nasceu em {{loja.cidade}}, {{loja.uf}}, com uma ideia simples: tornar o momento de se cuidar mais gostoso — das lingeries do dia a dia aos pijamas para as noites doces e as manhãs sem pressa.
+
+Também montamos presentes e kits personalizados, para quem quer acertar em cheio no carinho.
+
+## Como trabalhamos
+
+- **Escolha com carinho:** peças selecionadas pelo conforto, pelo toque do tecido e pelo acabamento.
+- **Atendimento próximo:** tire dúvidas de tamanho e monte seu presente diretamente com a gente.
+- **Compra segura:** pagamento processado pelo Mercado Pago, sem que os dados do seu cartão passem pela nossa loja.
+
+<!-- Proprietária: conte aqui como a loja começou e o que a inspira. Este comentário não aparece no site. -->`;
+
+/**
+ * Modelos iniciais das páginas institucionais.
+ *
+ * ATENÇÃO: são MODELOS. Os campos entre {{chaves}} são preenchidos automaticamente com os
+ * dados cadastrados em Painel → Configurações. Enquanto não forem preenchidos, a página
+ * exibe "[informação pendente]". Revise com um(a) advogado(a) antes de publicar a loja.
+ */
+export const PAGE_TEMPLATES: { slug: string; title: string; seoDescription: string; body: string }[] = [
+  {
+    slug: "nossa-historia",
+    title: "Nossa história",
+    seoDescription: `Conheça a ${brand.name}, ${brand.segment.toLowerCase()} em ${brand.city}, ${brand.state}.`,
+    body: brand.id === "girassol" ? GIRASSOL_STORY : NASILVANA_STORY,
   },
   {
     slug: "politica-de-privacidade",
     title: "Política de privacidade",
-    seoDescription: "Como a Nasil Vana Store coleta, utiliza e protege seus dados pessoais, conforme a LGPD.",
+    seoDescription: `Como a ${brand.name} coleta, utiliza e protege seus dados pessoais, conforme a LGPD.`,
     body: `Esta política explica como tratamos seus dados pessoais, em conformidade com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018 — LGPD).
 
 ## Quem é o controlador
@@ -83,7 +100,7 @@ Esta política pode ser atualizada. A data da última atualização aparece no f
   {
     slug: "politica-de-cookies",
     title: "Política de cookies",
-    seoDescription: "Quais cookies a Nasil Vana Store utiliza e como você pode gerenciá-los.",
+    seoDescription: `Quais cookies a ${brand.name} utiliza e como você pode gerenciá-los.`,
     body: `Cookies são pequenos arquivos guardados no seu navegador.
 
 ## Cookies essenciais (sempre ativos)
@@ -104,7 +121,7 @@ Ao seguir para o pagamento, você é direcionada ao site do Mercado Pago, que po
   {
     slug: "trocas-e-devolucoes",
     title: "Trocas e devoluções",
-    seoDescription: "Política de trocas e devoluções da Nasil Vana Store, incluindo direito de arrependimento.",
+    seoDescription: `Política de trocas e devoluções da ${brand.name}, incluindo direito de arrependimento.`,
     body: `## Direito de arrependimento
 
 Para compras feitas pelo site, você pode desistir da compra em até **7 (sete) dias corridos** a partir do recebimento do produto, sem precisar justificar (art. 49 do Código de Defesa do Consumidor). Nesse caso, devolvemos **integralmente** os valores pagos, incluindo o frete.
@@ -132,7 +149,7 @@ O reembolso é feito pelo mesmo meio de pagamento utilizado na compra, por meio 
   {
     slug: "entrega-e-frete",
     title: "Entrega e frete",
-    seoDescription: "Formas de entrega, prazos e frete da Nasil Vana Store.",
+    seoDescription: `Formas de entrega, prazos e frete da ${brand.name}.`,
     body: `As formas de entrega disponíveis para o seu CEP, com valores e prazos, aparecem no checkout antes do pagamento.
 
 ## Prazo
@@ -150,7 +167,7 @@ Fale com a gente por {{loja.email}} ou pelo WhatsApp {{loja.whatsapp}}.`,
   {
     slug: "termos-de-uso",
     title: "Termos de uso",
-    seoDescription: "Termos e condições de uso da loja virtual Nasil Vana Store.",
+    seoDescription: `Termos e condições de uso da loja virtual ${brand.name}.`,
     body: `Ao usar este site, você concorda com os termos abaixo.
 
 ## Identificação
@@ -184,7 +201,7 @@ Fica eleito o foro do domicílio do consumidor para dirimir quaisquer questões 
 export const SIZE_GUIDE_PAGE = {
   slug: "guia-de-medidas",
   title: "Guia de medidas",
-  seoDescription: "Como tirar suas medidas para escolher o tamanho certo na Nasil Vana Store.",
+  seoDescription: `Como tirar suas medidas para escolher o tamanho certo na ${brand.name}.`,
   body: `## Como medir
 
 Use uma fita métrica flexível, sem apertar, de preferência vestindo roupas leves.
@@ -195,7 +212,7 @@ Use uma fita métrica flexível, sem apertar, de preferência vestindo roupas le
 
 ## Dicas
 
-- Se ficar entre dois tamanhos, prefira o maior para peças estruturadas (corsets e alfaiataria).
+- Se ficar entre dois tamanhos, prefira o maior para peças estruturadas (como corsets, alfaiataria e sutiãs com aro).
 - Cada produto informa os tamanhos disponíveis e observações de caimento.
 - Na dúvida, fale com a gente pelo WhatsApp antes de comprar.
 
@@ -213,7 +230,7 @@ export const FAQ_TEMPLATES: { question: string; answer: string }[] = [
   {
     question: "Meus dados de cartão ficam salvos na loja?",
     answer:
-      "Não. Você digita os dados do cartão no ambiente seguro do Mercado Pago. A Nasil Vana Store não recebe nem armazena número de cartão ou código de segurança.",
+      `Não. Você digita os dados do cartão no ambiente seguro do Mercado Pago. A ${brand.name} não recebe nem armazena número de cartão ou código de segurança.`,
   },
   {
     question: "Quando meu pedido é confirmado?",
@@ -236,3 +253,4 @@ export const FAQ_TEMPLATES: { question: string; answer: string }[] = [
       "Ao finalizar o pedido, a peça fica reservada por tempo limitado enquanto aguardamos a confirmação do pagamento. Se o pagamento não for confirmado, a reserva é liberada automaticamente.",
   },
 ];
+

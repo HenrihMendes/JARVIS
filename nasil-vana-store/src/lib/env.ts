@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
+import { brand } from "@/brand";
 
 /** Rodando na Netlify? (NETLIFY no build; IS_NETLIFY é embutido pelo next.config nas funções) */
 export const onNetlify = process.env.NETLIFY === "true" || process.env.IS_NETLIFY === "1";
@@ -84,5 +85,6 @@ function load() {
 export const env = load();
 
 export const isProd = env.NODE_ENV === "production";
-export const paymentsConfigured = Boolean(env.MP_ACCESS_TOKEN);
+/** Em versão de apresentação (brand.demo) o pagamento fica sempre desligado, mesmo com credencial. */
+export const paymentsConfigured = Boolean(env.MP_ACCESS_TOKEN) && !brand.demo;
 export const webhookSecretConfigured = Boolean(env.MP_WEBHOOK_SECRET);

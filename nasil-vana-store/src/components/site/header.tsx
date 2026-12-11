@@ -10,6 +10,7 @@ import { useCart } from "@/components/cart/cart-context";
 
 import { Picture } from "@/components/ui/picture";
 import type { MediaLike } from "@/lib/media-url";
+import { brand, waGreeting } from "@/brand";
 
 export type NavCategory = { slug: string; name: string; cover?: MediaLike | null; count?: number };
 
@@ -103,7 +104,7 @@ export function Header({
           </div>
 
           {/* Centro */}
-          <Link href="/" aria-label="Nasil Vana Store — página inicial" className="group flex items-center justify-center">
+          <Link href="/" aria-label={`${brand.name} — página inicial`} className="group flex items-center justify-center">
             <Logo variant="full-small" className="h-10 lg:h-11" />
           </Link>
 
@@ -252,7 +253,7 @@ export function HeaderShell() {
     <header className="sticky top-0 z-40 bg-paper">
       <div className="mx-auto grid h-[var(--header-h)] max-w-[1600px] grid-cols-[1fr_auto_1fr] items-center px-[var(--gutter)]">
         <span />
-        <Link href="/" aria-label="Nasil Vana Store — página inicial" className="flex items-center justify-center">
+        <Link href="/" aria-label={`${brand.name} — página inicial`} className="flex items-center justify-center">
           <Logo variant="full-small" className="h-10 lg:h-11" />
         </Link>
         <span />

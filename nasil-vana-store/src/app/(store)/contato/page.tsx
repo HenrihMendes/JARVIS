@@ -4,16 +4,17 @@ import { getSettings, storeAddressLine } from "@/lib/settings";
 import { whatsappLink } from "@/lib/br";
 import { Breadcrumbs } from "@/components/catalog/page-heading";
 import { IconWhatsapp, IconInstagram, IconPin, IconChat } from "@/components/ui/icons";
+import { brand, waGreeting } from "@/brand";
 
 export const metadata: Metadata = {
   title: "Contato",
-  description: "Fale com a Nasil Vana Store: WhatsApp, e-mail, Instagram e endereço da loja em Sinop, MT.",
+  description: `Fale com a ${brand.name}: WhatsApp, e-mail, Instagram e endereço da loja em ${brand.city}, ${brand.state}.`,
   alternates: { canonical: "/contato" },
 };
 
 async function Channels() {
   const { store: s } = await getSettings();
-  const wa = whatsappLink(s.whatsapp, "Olá! Vim pelo site da Nasil Vana Store.");
+  const wa = whatsappLink(s.whatsapp, waGreeting());
   const address = s.showAddress ? storeAddressLine(s) : null;
   const items = [
     wa && { icon: <IconWhatsapp size={24} />, label: "WhatsApp", value: s.whatsapp, href: wa },

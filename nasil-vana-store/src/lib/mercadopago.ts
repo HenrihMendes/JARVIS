@@ -3,6 +3,7 @@ import { createHmac } from "node:crypto";
 import { env } from "./env";
 import { safeEqual } from "./crypto";
 import { decimalToCents } from "./money";
+import { brand, waGreeting } from "@/brand";
 
 /**
  * Integração Mercado Pago — Checkout Pro (pagamento no ambiente do Mercado Pago).
@@ -94,7 +95,7 @@ export function buildPreference(input: PreferenceInput) {
       ? [
           {
             id: `pedido-${input.orderNumber}`,
-            title: `Pedido #${input.orderNumber} — Nasil Vana Store`,
+            title: `Pedido #${input.orderNumber} — ${brand.name}`,
             description: input.items.map((i) => `${i.quantity}× ${i.title}`).join(", ").slice(0, 250),
             quantity: 1,
             currency_id: "BRL",

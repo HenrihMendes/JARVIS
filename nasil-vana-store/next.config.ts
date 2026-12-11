@@ -46,6 +46,8 @@ const nextConfig: NextConfig = {
   // Valores conhecidos no build e embutidos no servidor (as funções da Netlify não recebem as variáveis do build)
   env: {
     IS_NETLIFY: process.env.NETLIFY === "true" ? "1" : "",
+    // Marca da loja (src/brand). Vazio = Nasil Vana.
+    BRAND: process.env.BRAND || "nasilvana",
     SITE_URL: process.env.SITE_URL || process.env.URL || "http://localhost:3000",
   },
   cacheComponents: true,

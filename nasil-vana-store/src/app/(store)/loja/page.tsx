@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { CatalogView, parseFilters, type RawSearch } from "@/components/catalog/catalog-view";
 import { PageHeading } from "@/components/catalog/page-heading";
 import { CatalogSkeleton } from "@/components/catalog/skeleton";
+import { brand, waGreeting } from "@/brand";
 
 export async function generateMetadata({ searchParams }: PageProps<"/loja">): Promise<Metadata> {
   const sp = await searchParams;
@@ -10,7 +11,7 @@ export async function generateMetadata({ searchParams }: PageProps<"/loja">): Pr
   const filtered = Object.keys(sp).length > 0;
   return {
     title: q ? `Busca: ${q}` : "Loja — roupas femininas",
-    description: "Corsets, vestidos, conjuntos de alfaiataria, blusas e saias. Moda feminina da Nasil Vana Store, em Sinop, MT, com compra online.",
+    description: brand.catalogDescription,
     alternates: { canonical: "/loja" },
     robots: filtered ? { index: false, follow: true } : undefined,
   };

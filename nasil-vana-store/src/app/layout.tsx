@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import localFont from "next/font/local";
 import "./globals.css";
 import { RevealObserver } from "@/components/site/reveal-observer";
+import { brand } from "@/brand";
 
 const serif = localFont({
   src: [
@@ -27,15 +28,15 @@ const SITE_URL = process.env.SITE_URL ?? "http://localhost:3000";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "Nasil Vana Store — Moda feminina em Sinop, MT", template: "%s · Nasil Vana Store" },
-  description:
-    "Moda feminina com elegância e personalidade: corsets, vestidos, conjuntos e alfaiataria. Loja em Sinop, MT, com compra online e pagamento seguro.",
-  applicationName: "Nasil Vana Store",
+  title: { default: brand.seoTitle, template: `%s · ${brand.name}` },
+  description: brand.seoDescription,
+  applicationName: brand.name,
+  icons: { icon: [{ url: brand.assets.icon, type: "image/svg+xml" }], apple: [{ url: brand.assets.appleIcon, sizes: "180x180" }] },
   openGraph: {
     type: "website",
     locale: "pt_BR",
-    siteName: "Nasil Vana Store",
-    images: [{ url: "/og-default.jpg", width: 1200, height: 630, alt: "Nasil Vana Store" }],
+    siteName: brand.name,
+    images: [{ url: brand.assets.og, width: 1200, height: 630, alt: brand.name }],
   },
   twitter: { card: "summary_large_image" },
   formatDetection: { telephone: false, email: false, address: false },
@@ -44,7 +45,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f6f2eb",
+  themeColor: brand.theme.paper,
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -55,7 +56,7 @@ const introScript = `try{var d=document.documentElement;d.classList.remove('no-j
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="pt-BR" className={`no-js ${serif.variable} ${jost.variable}`} suppressHydrationWarning>
+    <html lang="pt-BR" data-brand={brand.id} className={`no-js ${serif.variable} ${jost.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: introScript }} />
       </head>

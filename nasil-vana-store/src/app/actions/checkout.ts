@@ -7,6 +7,7 @@ import { findCartId, loadCart, clearCart } from "@/lib/cart";
 import { availableShipping, computeTotals, evaluateCoupon, type ShippingRule } from "@/lib/pricing";
 import { isValidCEP, isValidCPF, isValidPhoneBR, onlyDigits, UF, formatCPF, formatPhoneBR, formatCEP } from "@/lib/br";
 import { env, paymentsConfigured } from "@/lib/env";
+import { brand } from "@/brand";
 import { rateLimit } from "@/lib/rate-limit";
 import { clientIpHash } from "@/lib/request";
 import { getSettings } from "@/lib/settings";
@@ -119,6 +120,9 @@ export async function placeOrderAction(_: CheckoutState, form: FormData): Promis
   const rl = await rateLimit(`checkout:${await clientIpHash()}`, 12, 600);
   if (!rl.ok) return { ok: false, message: "Muitas tentativas de compra em pouco tempo. Aguarde alguns minutos." };
 
+  if (brand.demo) {
+    return { ok: false, message: "Esta é uma versão de apresentação da loja: o pagamento ainda não está ativo. Para comprar agora, fale com a gente pelo WhatsApp." };
+  }
   if (!paymentsConfigured) {
     return { ok: false, message: "O pagamento online ainda está sendo configurado pela loja. Fale com a gente pelo WhatsApp para finalizar sua compra." };
   }

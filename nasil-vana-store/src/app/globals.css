@@ -31,6 +31,48 @@
   --breakpoint-xs: 26rem;
 }
 
+/* Paleta da Lojinha da Girassol: creme, mel e marrom-café (tons do selo dourado da marca). */
+:root[data-brand="girassol"] {
+  --color-paper: #fbf6ec;
+  --color-paper-2: #f5ecdb;
+  --color-linen: #f1e2c4;
+  --color-sand: #e6cf9c;
+  --color-suede: #b8862b;
+  --color-suede-deep: #85601a;
+  --color-ink: #2a1c10;
+  --color-ink-2: #3f2c1c;
+  --color-stone: #75614d;
+  --color-mist: #ad9a83;
+  --color-line: #e4d6bd;
+}
+
+/* Logotipo tipográfico (marcas sem vetor): escala pela altura/largura que o componente recebe. */
+.logo-text {
+  aspect-ratio: 2.55;
+  container-type: size;
+  white-space: nowrap;
+}
+.logo-text-kicker,
+.logo-text-word {
+  display: block;
+  text-align: center;
+}
+.logo-text-kicker {
+  font-family: var(--font-sans);
+  font-size: 18cqh;
+  font-weight: 500;
+  letter-spacing: 0.42em;
+  margin-right: -0.42em;
+  text-transform: uppercase;
+}
+.logo-text-word {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 66cqh;
+  letter-spacing: -0.01em;
+  margin-top: -0.04em;
+}
+
 :root {
   color-scheme: light;
   --header-h: 4.25rem;

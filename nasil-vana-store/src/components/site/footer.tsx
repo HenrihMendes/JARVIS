@@ -6,11 +6,12 @@ import { getSettings, storeAddressLine } from "@/lib/settings";
 import { getCategories } from "@/lib/catalog";
 import { whatsappLink } from "@/lib/br";
 import { CookiePrefsLink } from "./cookie-consent";
+import { brand, waGreeting } from "@/brand";
 
 export async function Footer() {
   const [settings, categories] = await Promise.all([getSettings(), getCategories()]);
   const s = settings.store;
-  const wa = whatsappLink(s.whatsapp, "Olá! Vim pelo site da Nasil Vana Store.");
+  const wa = whatsappLink(s.whatsapp, waGreeting());
   const ig = s.instagram ? `https://instagram.com/${s.instagram.replace(/^@/, "")}` : null;
   const address = s.showAddress ? storeAddressLine(s) : null;
   const year = new Date().getFullYear();

@@ -14,6 +14,7 @@ import { IconWhatsapp } from "@/components/ui/icons";
 import { getSettings } from "@/lib/settings";
 import { getHomeData } from "@/lib/catalog";
 import { whatsappLink } from "@/lib/br";
+import { brand, waGreeting } from "@/brand";
 
 async function HeaderWithData() {
   const [settings, home] = await Promise.all([getSettings(), getHomeData()]);
@@ -21,7 +22,7 @@ async function HeaderWithData() {
   return (
     <Header
       categories={home.categoryCards.map((c) => ({ slug: c.slug, name: c.name, cover: c.cover, count: c.count }))}
-      whatsappHref={whatsappLink(s.whatsapp, "Olá! Vim pelo site da Nasil Vana Store.")}
+      whatsappHref={whatsappLink(s.whatsapp, waGreeting())}
       instagramHref={s.instagram ? `https://instagram.com/${s.instagram.replace(/^@/, "")}` : null}
     />
   );
@@ -29,6 +30,13 @@ async function HeaderWithData() {
 
 async function Announcement() {
   const { announcement: a } = await getSettings();
+  if (brand.demo) {
+    return (
+      <div className="bg-suede-deep px-4 py-2 text-center text-paper">
+        <span className="eyebrow">Versão de apresentação<span className="hidden sm:inline"> · preços e estoque ilustrativos · pagamento desativado</span></span>
+      </div>
+    );
+  }
   if (!a.enabled || !a.text) return null;
   const inner = <span className="eyebrow">{a.text}</span>;
   return (
@@ -40,7 +48,7 @@ async function Announcement() {
 
 async function Extras() {
   const settings = await getSettings();
-  const wa = whatsappLink(settings.store.whatsapp, "Olá! Vim pelo site da Nasil Vana Store e tenho uma dúvida.");
+  const wa = whatsappLink(settings.store.whatsapp, waGreeting("e tenho uma dúvida."));
   return (
     <>
       <CookieConsent gaId={settings.seo.ga4MeasurementId || null} />

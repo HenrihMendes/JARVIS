@@ -4,6 +4,7 @@ import { db, schema } from "@/db";
 import { env } from "./env";
 import { formatBRL } from "./money";
 import { getSettings } from "./settings";
+import { brand, waGreeting } from "@/brand";
 
 /**
  * E-mails transacionais via Resend (API HTTP, sem SDK). Sem RESEND_API_KEY os e-mails
@@ -39,7 +40,7 @@ export async function sendOrderEmails(orderId: string, kind: "paid" | "shipped" 
   const order = await db.query.orders.findFirst({ where: eq(schema.orders.id, orderId), with: { items: true } });
   if (!order) return;
   const settings = await getSettings().catch(() => null);
-  const storeName = settings?.store.name ?? "Nasil Vana Store";
+  const storeName = settings?.store.name ?? brand.name;
   const link = `${env.SITE_URL.replace(/\/$/, "")}/pedido/${order.publicToken}`;
   const rows = order.items
     .map(

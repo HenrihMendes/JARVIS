@@ -4,10 +4,11 @@ import { getFaqs } from "@/lib/pages";
 import { Breadcrumbs } from "@/components/catalog/page-heading";
 import { JsonLd } from "@/components/seo/json-ld";
 import { IconPlus } from "@/components/ui/icons";
+import { brand, waGreeting } from "@/brand";
 
 export const metadata: Metadata = {
   title: "Perguntas frequentes",
-  description: "Pagamento, entrega, trocas e tamanhos: respostas para as dúvidas mais comuns sobre comprar na Nasil Vana Store.",
+  description: `Pagamento, entrega, trocas e tamanhos: respostas para as dúvidas mais comuns sobre comprar na ${brand.name}.`,
   alternates: { canonical: "/perguntas-frequentes" },
 };
 
