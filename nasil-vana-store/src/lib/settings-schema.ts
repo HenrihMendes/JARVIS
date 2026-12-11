@@ -15,7 +15,7 @@ export const storeSettingsSchema = z.object({
   email: opt,
   phone: opt,
   whatsapp: opt,
-  instagram: opt,
+  instagram: z.string().trim().max(500).optional().default(brand.instagram ?? ""),
   addressStreet: opt,
   addressNumber: opt,
   addressComplement: opt,

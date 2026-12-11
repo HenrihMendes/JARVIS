@@ -105,7 +105,7 @@ export function Header({
 
           {/* Centro */}
           <Link href="/" aria-label={`${brand.name} — página inicial`} className="group flex items-center justify-center">
-            <Logo variant="full-small" className="h-10 lg:h-11" />
+            <Logo variant="full-small" className={brand.logo.kind === "text" ? "h-12 lg:h-14" : "h-10 lg:h-11"} />
           </Link>
 
           {/* Direita */}
@@ -254,7 +254,7 @@ export function HeaderShell() {
       <div className="mx-auto grid h-[var(--header-h)] max-w-[1600px] grid-cols-[1fr_auto_1fr] items-center px-[var(--gutter)]">
         <span />
         <Link href="/" aria-label={`${brand.name} — página inicial`} className="flex items-center justify-center">
-          <Logo variant="full-small" className="h-10 lg:h-11" />
+          <Logo variant="full-small" className={brand.logo.kind === "text" ? "h-12 lg:h-14" : "h-10 lg:h-11"} />
         </Link>
         <span />
       </div>

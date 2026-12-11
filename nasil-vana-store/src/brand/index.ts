@@ -33,6 +33,10 @@ export type Brand = {
   monogram: { viewBox: string; d: string; fillRule?: "evenodd" | "nonzero" };
   assets: { icon: string; appleIcon: string; icon192: string; icon512: string; og: string };
   theme: { paper: string; ink: string };
+  /** Instagram público da marca (padrão até a loja preencher no painel). */
+  instagram?: string;
+  /** Seção "presentes e kits" na home, com atendimento pelo WhatsApp/Instagram. */
+  gifts?: { eyebrow: string; title: [string, string]; text: string; steps: string[]; productSlug: string; cta: string };
   /** Versão de apresentação: exibe aviso fixo e bloqueia o checkout real. */
   demo: boolean;
 };
@@ -92,6 +96,15 @@ const GIRASSOL: Brand = {
     og: "/brand/girassol/og.jpg",
   },
   theme: { paper: "#fbf6ec", ink: "#2a1c10" },
+  instagram: "@solferreira_snp",
+  gifts: {
+    eyebrow: "Presentes e kits personalizados",
+    title: ["Um presente", "feito com carinho"],
+    text: "Escolha as peças, a gente monta o kit e entrega pronto para presentear — para o amigo secreto, aniversário ou só para dizer que lembrou.",
+    steps: ["Escolha o pijama ou a lingerie", "Diga para quem é e o seu orçamento", "Receba o kit embalado para presente"],
+    productSlug: "pijama-xadrez-lacos",
+    cta: "Montar meu kit",
+  },
   demo: true,
 };
 

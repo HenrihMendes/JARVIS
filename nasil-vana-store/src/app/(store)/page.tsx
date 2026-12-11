@@ -270,6 +270,47 @@ async function Home() {
         </section>
       )}
 
+      {/* ======================= PRESENTES E KITS ======================== */}
+      {brand.gifts && (() => {
+        const g = brand.gifts;
+        const p = [...featured, ...fresh].find((x) => x.slug === g.productSlug);
+        const img = p?.images[0];
+        const href = wa
+          ? whatsappLink(s.whatsapp, `Olá! Vim pelo site da ${brand.name} e quero montar um kit de presente.`) ?? wa
+          : ig
+            ? `https://ig.me/m/${ig}`
+            : "/contato";
+        return (
+          <section className="mx-auto mt-28 max-w-[1600px] px-[var(--gutter)] sm:mt-36" aria-labelledby="kit-title">
+            <div className="grid items-center gap-10 bg-linen/60 p-6 sm:p-10 md:grid-cols-12 lg:p-14">
+              {img && (
+                <div className="relative aspect-[4/5] overflow-hidden md:col-span-5" data-reveal="clip">
+                  <Picture media={img} sizes="(min-width:768px) 38vw, 90vw" fill />
+                </div>
+              )}
+              <div className="md:col-span-6 md:col-start-7" data-reveal>
+                <p className="eyebrow text-suede-deep">{g.eyebrow}</p>
+                <h2 id="kit-title" className="display mt-4 text-[clamp(2.4rem,5vw,4.5rem)]">
+                  {g.title[0]} <em>{g.title[1]}</em>
+                </h2>
+                <p className="mt-5 max-w-md text-stone">{g.text}</p>
+                <ol className="mt-8 grid gap-4">
+                  {g.steps.map((step, i) => (
+                    <li key={step} className="flex items-baseline gap-4 border-t border-line pt-4">
+                      <span className="serif text-2xl italic text-suede-deep tabular">{String(i + 1).padStart(2, "0")}</span>
+                      <span>{step}</span>
+                    </li>
+                  ))}
+                </ol>
+                <a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noopener" data-magnetic className="btn btn-primary mt-9">
+                  {g.cta} <IconArrow size={16} className="btn-arrow" />
+                </a>
+              </div>
+            </div>
+          </section>
+        );
+      })()}
+
       {/* =========================== CAMPANHA B =========================== */}
       {campaignB && (
         <section className="mt-28 bg-ink text-paper sm:mt-36" aria-labelledby="camp-b">
