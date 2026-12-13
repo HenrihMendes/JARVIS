@@ -172,3 +172,33 @@ export const PRODUCTS: SeedProduct[] = [
 ];
 
 export const COLLECTION = { key: "verao-2026", crops: CROPS, colors: COLORS, products: PRODUCTS };
+
+/** Capa da home e banner de campanha da coleção (aplicados à parte, depois dos produtos). */
+export const VITRINE = {
+  key: "verao-2026-vitrine",
+  crops: CROPS.filter((c) => ["verao-turquesa", "linho-menta", "trico-vinho", "trico-bege"].includes(c.out)),
+  colors: [],
+  products: [],
+  banners: [
+    {
+      placement: "hero" as const,
+      eyebrow: "Nova coleção · Verão",
+      title: "Chegou o verão.",
+      subtitle: "Leve, fresca e cheia de estilo: conjuntos estampados, linho e tricô.",
+      ctaLabel: "Ver a coleção",
+      ctaHref: "/loja?ordem=novidades",
+      media: "verao-turquesa",
+      secondary: "linho-menta",
+    },
+    {
+      placement: "campaign" as const,
+      eyebrow: "Conjunto Tricô",
+      title: "Clássico que nunca sai de moda.",
+      subtitle: "Cardigã de botões e saia plissada, com listras contrastantes. Em preto, vinho, bege e caramelo.",
+      ctaLabel: "Ver o tricô",
+      ctaHref: "/produto/conjunto-trico-cardigan-e-saia-plissada",
+      media: "trico-vinho",
+      secondary: "trico-bege",
+    },
+  ],
+};

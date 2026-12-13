@@ -12,14 +12,17 @@ import { Picture } from "@/components/ui/picture";
 import type { MediaLike } from "@/lib/media-url";
 import { brand, waGreeting } from "@/brand";
 
-export type NavCategory = { slug: string; name: string; cover?: MediaLike | null; count?: number };
+export type NavCategory = { slug: string; name: string; cover?: MediaLike | null; count?: number; href?: string };
 
 export function Header({
   categories,
+  highlight,
   whatsappHref,
   instagramHref,
 }: {
   categories: NavCategory[];
+  /** Destaque no topo do menu (ex.: Novidades da coleção nova). */
+  highlight?: NavCategory | null;
   whatsappHref: string | null;
   instagramHref: string | null;
 }) {
@@ -92,6 +95,13 @@ export function Header({
                     Loja
                   </Link>
                 </li>
+                {highlight?.href && (
+                  <li>
+                    <Link href={highlight.href} className="link-u">
+                      {highlight.name}
+                    </Link>
+                  </li>
+                )}
                 {primary.map((c) => (
                   <li key={c.slug}>
                     <Link href={`/loja/${c.slug}`} className="link-u" aria-current={isActive(`/loja/${c.slug}`) ? "page" : undefined}>
@@ -148,10 +158,10 @@ export function Header({
           </div>
           <nav aria-label="Menu" className="flex-1 overflow-y-auto px-6 pt-4">
             <ul className="divide-y divide-paper/10 border-y border-paper/10">
-              {[{ slug: "", name: "Toda a loja", cover: null, count: undefined } as NavCategory, ...categories].map((c, i) => (
+              {[{ slug: "", name: "Toda a loja", cover: null, count: undefined } as NavCategory, ...(highlight ? [highlight] : []), ...categories].map((c, i) => (
                 <li key={c.slug || "all"} className="overflow-hidden">
                   <Link
-                    href={c.slug ? `/loja/${c.slug}` : "/loja"}
+                    href={c.href ?? (c.slug ? `/loja/${c.slug}` : "/loja")}
                     className="group flex items-center gap-4 py-4"
                     style={{ animation: menu ? `rise .9s var(--ease-editorial) ${120 + i * 70}ms both` : undefined }}
                   >

@@ -22,6 +22,11 @@ async function HeaderWithData() {
   return (
     <Header
       categories={home.categoryCards.map((c) => ({ slug: c.slug, name: c.name, cover: c.cover, count: c.count }))}
+      highlight={
+        home.fresh.length
+          ? { slug: "novidades", name: "Novidades", href: "/loja?ordem=novidades", cover: home.fresh[0].images[0] ?? null, count: home.fresh.length }
+          : null
+      }
       whatsappHref={whatsappLink(s.whatsapp, waGreeting())}
       instagramHref={s.instagram ? `https://instagram.com/${s.instagram.replace(/^@/, "")}` : null}
     />

@@ -323,6 +323,23 @@ async function insertCollection(db: Db, col: Collection, images: Map<string, Pro
       );
     }
   }
+  // Banners da coleção entram na frente dos atuais
+  if (col.banners?.length) {
+    const [{ minB }] = await db.select({ minB: dsql<number>`coalesce(min(${s.banners.sortOrder}), 0)::int` }).from(s.banners);
+    await db.insert(s.banners).values(
+      col.banners.map((b) => ({
+        placement: b.placement,
+        eyebrow: b.eyebrow,
+        title: b.title,
+        subtitle: b.subtitle,
+        ctaLabel: b.ctaLabel,
+        ctaHref: b.ctaHref,
+        mediaId: mediaByCrop.get(b.media)!,
+        secondaryMediaId: mediaByCrop.get(b.secondary)!,
+        sortOrder: minB - 1,
+      })),
+    );
+  }
 }
 
 main().catch((e) => {

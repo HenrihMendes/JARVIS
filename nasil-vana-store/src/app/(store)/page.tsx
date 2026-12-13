@@ -52,7 +52,7 @@ function RisingTitle({ text, base = 0 }: { text: string; base?: number }) {
   return (
     <>
       {words.map((w, i) => (
-        <span key={i} className="reveal-line mr-[0.22em] inline-block align-bottom last:mr-0">
+        <span key={i} className="reveal-line mr-[0.22em] align-bottom last:mr-0" style={{ display: "inline-block" }}>
           <span style={{ ["--d" as string]: base + i * 85 }}>{w}</span>
         </span>
       ))}
@@ -88,6 +88,8 @@ async function Home() {
   ]);
   const s = settings.store;
   const hero = banners.hero;
+  // Link secundário da capa: a categoria das novidades (ou a primeira, se não houver)
+  const heroCat = categoryCards.find((c) => c.slug === fresh[0]?.categorySlug) ?? categoryCards[0];
   const [campaignA, campaignB] = banners.campaigns;
   const wa = whatsappLink(s.whatsapp, waGreeting());
   const ig = s.instagram ? s.instagram.replace(/^@/, "") : null;
@@ -136,9 +138,9 @@ async function Home() {
                     {hero.ctaLabel || "Explorar"} <IconArrow size={16} className="btn-arrow" />
                   </Link>
                 )}
-                {categoryCards[0] && (
-                  <Link href={`/loja/${categoryCards[0].slug}`} className="link-u link-u-on eyebrow text-paper lg:ml-4 lg:text-ink">
-                    Ver {categoryCards[0].name.toLowerCase()}
+                {heroCat && (
+                  <Link href={`/loja/${heroCat.slug}`} className="link-u link-u-on eyebrow text-paper lg:ml-4 lg:text-ink">
+                    Ver {heroCat.name.toLowerCase()}
                   </Link>
                 )}
               </div>

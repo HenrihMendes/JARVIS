@@ -9,9 +9,9 @@ import * as nv from "./catalog";
 import { CROPS as NV_CROPS } from "./crops";
 import * as gs from "./brands/girassol/catalog";
 import { CROPS as GS_CROPS } from "./brands/girassol/crops";
-import { COLLECTION as NV_VERAO_2026 } from "./collections/verao-2026";
+import { COLLECTION as NV_VERAO_2026, VITRINE as NV_VERAO_2026_VITRINE } from "./collections/verao-2026";
 
-type Banner = { placement: "hero" | "campaign"; eyebrow: string; title: string; subtitle: string; ctaLabel: string; ctaHref: string; media: string; secondary: string };
+export type Banner = { placement: "hero" | "campaign"; eyebrow: string; title: string; subtitle: string; ctaLabel: string; ctaHref: string; media: string; secondary: string };
 type Shipping = { name: string; description: string; type: "pickup" | "local_delivery"; cepRanges?: string; eta: string; priceCents?: number };
 
 export type BrandSeed = {
@@ -37,6 +37,8 @@ export type Collection = {
   crops: Crop[];
   colors: { name: string; hex?: string; swatch?: string }[];
   products: SeedProduct[];
+  /** Banners da home (entram na frente dos atuais). */
+  banners?: Banner[];
 };
 
 const city = `${brand.city}`;
@@ -44,7 +46,7 @@ const city = `${brand.city}`;
 const NASILVANA: BrandSeed = {
   originalsDir: "seed/originals",
   crops: [...NV_CROPS, ...NV_VERAO_2026.crops],
-  collections: [NV_VERAO_2026],
+  collections: [NV_VERAO_2026, NV_VERAO_2026_VITRINE],
   categories: nv.SEED_CATEGORIES,
   colors: nv.SEED_COLORS,
   sizes: nv.SEED_SIZES,
