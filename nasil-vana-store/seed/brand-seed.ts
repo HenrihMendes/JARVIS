@@ -9,6 +9,7 @@ import * as nv from "./catalog";
 import { CROPS as NV_CROPS } from "./crops";
 import * as gs from "./brands/girassol/catalog";
 import { CROPS as GS_CROPS } from "./brands/girassol/crops";
+import { COLLECTION as NV_VERAO_2026 } from "./collections/verao-2026";
 
 type Banner = { placement: "hero" | "campaign"; eyebrow: string; title: string; subtitle: string; ctaLabel: string; ctaHref: string; media: string; secondary: string };
 type Shipping = { name: string; description: string; type: "pickup" | "local_delivery"; cepRanges?: string; eta: string; priceCents?: number };
@@ -27,13 +28,23 @@ export type BrandSeed = {
   skipMedia?: string[];
   /** Ativar frete já no seed (demonstração). A loja real começa com frete desativado. */
   shippingActive: boolean;
+  /** Coleções novas: entram no banco uma única vez, mesmo com a loja já no ar. */
+  collections: Collection[];
+};
+
+export type Collection = {
+  key: string;
+  crops: Crop[];
+  colors: { name: string; hex?: string; swatch?: string }[];
+  products: SeedProduct[];
 };
 
 const city = `${brand.city}`;
 
 const NASILVANA: BrandSeed = {
   originalsDir: "seed/originals",
-  crops: NV_CROPS,
+  crops: [...NV_CROPS, ...NV_VERAO_2026.crops],
+  collections: [NV_VERAO_2026],
   categories: nv.SEED_CATEGORIES,
   colors: nv.SEED_COLORS,
   sizes: nv.SEED_SIZES,
@@ -54,6 +65,7 @@ const NASILVANA: BrandSeed = {
 const GIRASSOL: BrandSeed = {
   originalsDir: "seed/brands/girassol/originals",
   crops: GS_CROPS,
+  collections: [],
   categories: gs.SEED_CATEGORIES,
   colors: gs.SEED_COLORS,
   sizes: gs.SEED_SIZES,
