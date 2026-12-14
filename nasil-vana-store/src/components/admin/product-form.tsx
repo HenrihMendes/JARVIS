@@ -135,6 +135,35 @@ export function VariantEditor({ productId, baseSku, initial, colors, sizes }: { 
       <input type="hidden" name="productId" value={productId} />
       <input type="hidden" name="rows" value={JSON.stringify(rows.map((r) => ({ ...r, stock: Number(r.stock) || 0 })))} />
 
+      {/* Estoque rápido: uma linha por cor/tamanho, com botões − e + (pensado para o celular) */}
+      {rows.length > 0 && (
+        <ul className="divide-y divide-line border-y border-line">
+          {rows.map((r, i) => {
+            const label = [colors.find((c) => c.id === r.colorId)?.name, sizes.find((z) => z.id === r.sizeId)?.name].filter(Boolean).join(" · ") || "Peça única";
+            const stock = Number(r.stock) || 0;
+            return (
+              <li key={r.id ?? `q${i}`} className="flex items-center gap-3 py-3">
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[0.9375rem] font-medium">{label}</span>
+                  <span className={`text-[0.75rem] ${stock === 0 ? "text-danger" : "text-stone"}`}>{stock === 0 ? "Esgotado no site" : `${stock} disponíve${stock === 1 ? "l" : "is"}`}</span>
+                </span>
+                <button type="button" onClick={() => update(i, { stock: Math.max(0, stock - 1) })} className="grid h-11 w-11 place-items-center border border-line bg-paper text-xl" aria-label={`Diminuir estoque de ${label}`}>−</button>
+                <input className="input !min-h-11 w-16 text-center" type="number" inputMode="numeric" min={0} value={r.stock} onChange={(e) => update(i, { stock: Math.max(0, Number(e.target.value)) })} aria-label={`Estoque de ${label}`} />
+                <button type="button" onClick={() => update(i, { stock: stock + 1 })} className="grid h-11 w-11 place-items-center border border-line bg-paper text-xl" aria-label={`Aumentar estoque de ${label}`}>+</button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {rows.length > 0 && (
+        <div className="mt-5">
+          <Submit className="w-full sm:w-auto">Salvar estoque</Submit>
+        </div>
+      )}
+
+      <details className="mt-8 border-t border-line pt-5" open={rows.length === 0}>
+        <summary className="cursor-pointer text-[0.8125rem] font-medium uppercase tracking-[0.12em]">Editar cores, tamanhos e códigos (avançado)</summary>
+        <div className="mt-5">
       <div className="mb-6 grid gap-4 bg-paper-2/60 p-5 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
         <div>
           <p className="field-label">Cores</p>
@@ -210,6 +239,8 @@ export function VariantEditor({ productId, baseSku, initial, colors, sizes }: { 
         </button>
         <Submit>Salvar variações e estoque</Submit>
       </div>
+        </div>
+      </details>
     </ActionForm>
   );
 }

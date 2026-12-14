@@ -48,18 +48,10 @@ async function Editor({ params, searchParams }: PageProps<"/admin/produtos/[id]"
     >
       {product.internalNotes && <p className="mb-6 border-l-2 border-warn bg-warn/5 p-4 text-sm">⚑ {product.internalNotes}</p>}
       <div className="space-y-8">
-        <ProductForm product={product} categories={categories} />
-        <Card title="Fotos">
-          <ImageManager
-            productId={product.id}
-            colors={colors}
-            images={product.images.map((i) => ({ id: i.id, key: i.media.key, widths: i.media.widths, alt: i.media.alt, focalY: i.media.focalY, colorId: i.colorId }))}
-          />
-        </Card>
-        <Card title="Cores, tamanhos e estoque">
+        <Card title="Estoque">
           <p className="mb-5 text-sm text-stone">
-            Cada combinação de cor e tamanho é uma variação com estoque próprio. O estoque diminui automaticamente quando um pedido é criado e volta se o pagamento não for
-            confirmado. Faltou uma cor ou tamanho? <Link href="/admin/atributos" className="underline">Cadastre aqui</Link>.
+            Vendeu uma peça na loja física? Toque em <strong>−</strong> na cor e tamanho vendidos e depois em <strong>Salvar estoque</strong>. Com 0, a peça aparece
+            como esgotada no site. As vendas feitas pelo site já descontam sozinhas. Faltou uma cor ou tamanho? <Link href="/admin/atributos" className="underline">Cadastre aqui</Link>.
           </p>
           <VariantEditor
             productId={product.id}
@@ -67,6 +59,14 @@ async function Editor({ params, searchParams }: PageProps<"/admin/produtos/[id]"
             colors={colors}
             sizes={sizes}
             initial={product.variants.map((v) => ({ id: v.id, colorId: v.colorId, sizeId: v.sizeId, sku: v.sku, stock: v.stock, price: centsToInput(v.priceCents), active: v.active }))}
+          />
+        </Card>
+        <ProductForm product={product} categories={categories} />
+        <Card title="Fotos">
+          <ImageManager
+            productId={product.id}
+            colors={colors}
+            images={product.images.map((i) => ({ id: i.id, key: i.media.key, widths: i.media.widths, alt: i.media.alt, focalY: i.media.focalY, colorId: i.colorId }))}
           />
         </Card>
         <Card title="Zona de cuidado">
