@@ -54,6 +54,7 @@ async function buildSeedImages() {
 }
 
 async function ensureOwner(db: ReturnType<typeof createDb>["db"]) {
+  await resetOwnerPassword(db);
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
   const password = process.env.ADMIN_PASSWORD;
   if (!email || !password) return;
@@ -62,6 +63,29 @@ async function ensureOwner(db: ReturnType<typeof createDb>["db"]) {
   if (password.length < 12) throw new Error("ADMIN_PASSWORD precisa ter pelo menos 12 caracteres.");
   await db.insert(s.adminUsers).values({ email, name: "Proprietária", role: "owner", passwordHash: await hashPassword(password), mustChangePassword: true });
   console.log(`Conta do painel criada para ${email} (troca de senha obrigatória no 1º acesso).`);
+}
+
+/**
+ * Recuperação de acesso: com ADMIN_RESET_PASSWORD definida (temporariamente, no painel da hospedagem),
+ * o build redefine a senha da conta ADMIN_EMAIL (ou cria a conta, se não existir), exige troca no
+ * próximo acesso e libera bloqueios de tentativas. Apague a variável logo depois do deploy.
+ */
+async function resetOwnerPassword(db: ReturnType<typeof createDb>["db"]) {
+  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  const password = process.env.ADMIN_RESET_PASSWORD;
+  if (!email || !password) return;
+  if (password.length < 12) throw new Error("ADMIN_RESET_PASSWORD precisa ter pelo menos 12 caracteres.");
+  const passwordHash = await hashPassword(password);
+  const updated = await db
+    .update(s.adminUsers)
+    .set({ passwordHash, mustChangePassword: true, active: true })
+    .where(dsql`lower(${s.adminUsers.email}) = ${email}`)
+    .returning({ id: s.adminUsers.id });
+  if (!updated.length) {
+    await db.insert(s.adminUsers).values({ email, name: "Proprietária", role: "owner", passwordHash, mustChangePassword: true });
+  }
+  await db.delete(s.rateLimits);
+  console.log(`Senha do painel redefinida para ${email.replace(/^(.{3}).*@/, "$1…@")} (${updated.length ? "conta existente" : "conta criada"}).`);
 }
 
 async function main() {
