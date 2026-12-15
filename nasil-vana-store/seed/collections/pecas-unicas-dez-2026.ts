@@ -179,3 +179,24 @@ export const WHATSAPP_LOJA = {
       .onConflictDoUpdate({ target: s.settings.key, set: { value } });
   },
 };
+
+/** Vestidos Estilo Indiano: a loja confirmou tamanho único, veste até o G. */
+export const INDIANO_TAMANHO = {
+  key: "indiano-tamanho-unico",
+  crops: [],
+  colors: [],
+  products: [],
+  apply: async (db: Db) => {
+    let [unico] = await db.select().from(s.sizes).where(eq(s.sizes.label, "Único"));
+    if (!unico) [unico] = await db.insert(s.sizes).values({ label: "Único", sortOrder: 99 }).returning();
+    for (const k of ["preto", "azul", "coral"]) {
+      const [prod] = await db.select().from(s.products).where(eq(s.products.slug, `vestido-estilo-indiano-${k}`));
+      if (!prod) continue;
+      await db.update(s.productVariants).set({ sizeId: unico.id }).where(eq(s.productVariants.productId, prod.id));
+      await db.update(s.products).set({
+        fitNotes: "Peça única. Tamanho único: veste até o G.",
+        internalNotes: NOTE,
+      }).where(eq(s.products.id, prod.id));
+    }
+  },
+};
