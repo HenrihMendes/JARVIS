@@ -5,6 +5,11 @@
  */
 import type { Crop } from "../crops";
 import type { SeedProduct } from "../catalog";
+import { eq } from "drizzle-orm";
+import * as s from "../../src/db/schema";
+import type { createDb } from "../../src/db/client";
+
+type Db = ReturnType<typeof createDb>["db"];
 
 const c = (out: string, src: string, left: number, top: number, right: number, bottom: number): Crop => ({
   out, src, left, top, width: right - left, height: bottom - top,
@@ -158,3 +163,19 @@ export const PRODUCTS: SeedProduct[] = [
 ];
 
 export const COLLECTION = { key: "pecas-unicas-dez-2026", crops: CROPS, colors: COLORS, products: PRODUCTS };
+
+/** WhatsApp da loja (cartão da loja: (66) 9 9985-5523). Só preenche se estiver vazio no painel. */
+export const WHATSAPP_LOJA = {
+  key: "whatsapp-loja-dez-2026",
+  crops: [],
+  colors: [],
+  products: [],
+  apply: async (db: Db) => {
+    const [row] = await db.select().from(s.settings).where(eq(s.settings.key, "store"));
+    const store = (row?.value ?? {}) as Record<string, unknown>;
+    if (store.whatsapp) return;
+    const value = { ...store, whatsapp: "66999855523", phone: store.phone || "(66) 99985-5523" };
+    await db.insert(s.settings).values({ key: "store", value })
+      .onConflictDoUpdate({ target: s.settings.key, set: { value } });
+  },
+};
