@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useCart } from "./cart-context";
 import { CartLineRow } from "./cart-drawer";
-import { IconLock, IconArrow } from "@/components/ui/icons";
+import { IconArrow } from "@/components/ui/icons";
 import { formatBRL } from "@/lib/money";
+import { CheckoutButtons, type CheckoutOptions } from "./cart-actions";
 
-export function CartPageClient() {
+export function CartPageClient({ options }: { options: CheckoutOptions }) {
   const { cart } = useCart();
   if (!cart) return <div className="mx-auto max-w-[1400px] px-[var(--gutter)]"><div className="skeleton h-64" /></div>;
   if (cart.lines.length === 0)
@@ -27,9 +28,9 @@ export function CartPageClient() {
           <dl className="space-y-2 text-sm">
             <div className="flex justify-between"><dt className="text-stone">Subtotal</dt><dd className="tabular">{formatBRL(cart.subtotalCents)}</dd></div>
             {discount > 0 && <div className="flex justify-between text-ok"><dt>Cupom {cart.couponCode}</dt><dd className="tabular">− {formatBRL(discount)}</dd></div>}
-            <div className="flex justify-between text-stone"><dt>Entrega</dt><dd>no checkout</dd></div>
+            <div className="flex justify-between text-stone"><dt>Entrega</dt><dd>a combinar</dd></div>
           </dl>
-          <Link href="/checkout" className="btn btn-primary mt-6 w-full"><IconLock size={16} /> Finalizar compra</Link>
+          <div className="mt-6"><CheckoutButtons cart={cart} options={options} /></div>
           <Link href="/loja" className="mt-4 block text-center text-[0.75rem] uppercase tracking-[0.16em] text-stone hover:text-ink">Continuar comprando</Link>
         </div>
       </aside>

@@ -15,6 +15,7 @@ import { getSettings } from "@/lib/settings";
 import { getHomeData } from "@/lib/catalog";
 import { whatsappLink } from "@/lib/br";
 import { brand, waGreeting } from "@/brand";
+import { getCheckoutOptions } from "@/lib/checkout-options";
 
 async function HeaderWithData() {
   const [settings, home] = await Promise.all([getSettings(), getHomeData()]);
@@ -72,6 +73,10 @@ async function Extras() {
   );
 }
 
+async function CartDrawerWithOptions() {
+  return <CartDrawer options={await getCheckoutOptions()} />;
+}
+
 function Intro() {
   return (
     <div className="intro" aria-hidden="true">
@@ -103,7 +108,9 @@ export default function StoreLayout({ children }: { children: React.ReactNode })
       <Suspense fallback={<div className="mt-24 h-[640px] bg-ink" />}>
         <Footer />
       </Suspense>
-      <CartDrawer />
+      <Suspense fallback={<CartDrawer />}>
+        <CartDrawerWithOptions />
+      </Suspense>
       <Suspense fallback={null}>
         <Extras />
       </Suspense>

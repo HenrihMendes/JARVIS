@@ -253,6 +253,7 @@ async function applyCollections(db: Db, images: Map<string, ProcessedImage>) {
     if (applied.has(col.key)) continue;
     await db.transaction(async (tx) => {
       await insertCollection(tx as unknown as Db, col, images);
+      await col.apply?.(tx as unknown as Db);
       applied.add(col.key);
       await tx
         .insert(s.settings)

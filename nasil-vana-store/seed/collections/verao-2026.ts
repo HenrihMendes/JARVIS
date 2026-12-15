@@ -6,6 +6,11 @@
  */
 import type { Crop } from "../crops";
 import type { SeedProduct } from "../catalog";
+import { eq } from "drizzle-orm";
+import * as s from "../../src/db/schema";
+import type { createDb } from "../../src/db/client";
+
+type Db = ReturnType<typeof createDb>["db"];
 
 const c = (out: string, src: string, left: number, top: number, right: number, bottom: number): Crop => ({
   out, src, left, top, width: right - left, height: bottom - top,
@@ -201,4 +206,34 @@ export const VITRINE = {
       secondary: "trico-bege",
     },
   ],
+};
+
+/**
+ * Plus Size liberado (dez/2026): a loja informou que é tamanho único, veste até o 44,
+ * e que tem 1 peça de cada cor.
+ */
+export const PLUS_SIZE_LIBERADO = {
+  key: "verao-2026-plus-size",
+  crops: [],
+  colors: [],
+  products: [],
+  apply: async (db: Db) => {
+    const [prod] = await db.select().from(s.products).where(eq(s.products.slug, "conjunto-plus-size-com-cinto"));
+    if (!prod) return;
+    const [unico] = await db.select().from(s.sizes).where(eq(s.sizes.label, "Único"));
+    await db
+      .update(s.productVariants)
+      .set({ sizeId: unico?.id ?? null, stock: 1, active: true })
+      .where(eq(s.productVariants.productId, prod.id));
+    await db
+      .update(s.products)
+      .set({
+        status: "active",
+        publishedAt: prod.publishedAt ?? new Date(),
+        featured: true,
+        fitNotes: "Tamanho único: veste até o 44. Fale com a gente para tirar dúvidas de medidas.",
+        internalNotes: "Coleção Verão. Tamanho único (veste até 44), 1 peça de cada cor, conforme a loja informou.",
+      })
+      .where(eq(s.products.id, prod.id));
+  },
 };

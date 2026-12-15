@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { CartPageClient } from "@/components/cart/cart-page";
+import { getCheckoutOptions } from "@/lib/checkout-options";
 
 export const metadata: Metadata = { title: "Sacola", robots: { index: false, follow: true } };
+
+async function CartWithOptions() {
+  return <CartPageClient options={await getCheckoutOptions()} />;
+}
 
 export default function CarrinhoPage() {
   return (
@@ -11,7 +17,9 @@ export default function CarrinhoPage() {
           Sua <em>sacola</em>
         </h1>
       </header>
-      <CartPageClient />
+      <Suspense fallback={<div className="mx-auto max-w-[1400px] px-[var(--gutter)]"><div className="skeleton h-64" /></div>}>
+        <CartWithOptions />
+      </Suspense>
     </>
   );
 }

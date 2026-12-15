@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useCart } from "./cart-context";
 import { Sheet } from "@/components/ui/sheet";
 import { Picture } from "@/components/ui/picture";
-import { IconClose, IconLock, IconMinus, IconPlus, IconArrow } from "@/components/ui/icons";
+import { IconClose, IconMinus, IconPlus, IconArrow } from "@/components/ui/icons";
 import { formatBRL } from "@/lib/money";
 import type { CartLine } from "@/lib/cart";
+import { CheckoutButtons, type CheckoutOptions } from "./cart-actions";
 
 export function QtyStepper({ line, compact = false }: { line: CartLine; compact?: boolean }) {
   const { update, pending } = useCart();
@@ -72,7 +73,7 @@ export function CartLineRow({ line, onNavigate }: { line: CartLine; onNavigate?:
   );
 }
 
-export function CartDrawer() {
+export function CartDrawer({ options = { whatsapp: null, payments: false } }: { options?: CheckoutOptions }) {
   const { cart, isOpen, close, pending } = useCart();
   const lines = cart?.lines ?? [];
   const discount = cart?.coupon?.ok ? cart.coupon.discountCents : 0;
@@ -121,12 +122,12 @@ export function CartDrawer() {
                 )}
                 <div className="flex justify-between text-stone">
                   <dt>Frete</dt>
-                  <dd>calculado no checkout</dd>
+                  <dd>a combinar</dd>
                 </div>
               </dl>
-              <Link href="/checkout" onClick={close} className="btn btn-primary mt-5 w-full">
-                <IconLock size={16} /> Finalizar compra
-              </Link>
+              <div className="mt-5">
+                <CheckoutButtons cart={cart!} options={options} onNavigate={close} />
+              </div>
               <Link href="/carrinho" onClick={close} className="mt-3 block text-center text-[0.75rem] uppercase tracking-[0.16em] text-stone hover:text-ink">
                 Ver sacola completa
               </Link>
