@@ -259,11 +259,16 @@ export async function getHomeData() {
       if (looks.length === 4) break;
     }
   }
+  // Capa de cada categoria: a foto mais vertical que ainda não foi usada por outra categoria
+  // (ex.: o look blusa + saia não pode ser a capa de Blusas e de Saias ao mesmo tempo).
+  const usedCovers = new Set<string>();
   const categoryCards = categories
     .map((cat) => {
       const products = available.filter((p) => p.categorySlug === cat.slug);
       const all = products.flatMap((p) => p.images);
-      const tallest = all.sort((a, b) => b.height / b.width - a.height / a.width || b.width - a.width)[0] ?? null;
+      all.sort((a, b) => b.height / b.width - a.height / a.width || b.width - a.width);
+      const tallest = all.find((i) => !usedCovers.has(i.key)) ?? all[0] ?? null;
+      if (!cat.image && tallest) usedCovers.add(tallest.key);
       const cover = cat.image ? toMedia(cat.image) : tallest;
       return { slug: cat.slug, name: cat.name, description: cat.description, count: products.length, cover };
     })
