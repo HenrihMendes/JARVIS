@@ -133,3 +133,20 @@ export const FAQ_WHATSAPP = {
     await db.update(s.faqs).set({ active: false }).where(eq(s.faqs.question, "Meus dados de cartão ficam salvos na loja?"));
   },
 };
+
+/** Restante das perguntas frequentes que ainda falavam de pagamento online. */
+export const FAQ_WHATSAPP_2 = {
+  key: "faq-pagamento-whatsapp-2",
+  crops: [],
+  colors: [],
+  products: [],
+  apply: async (db: Db) => {
+    await db.update(s.faqs).set({
+      answer: "Quando a loja responde no WhatsApp confirmando que a peça está disponível e vocês combinam o pagamento e a entrega.",
+    }).where(eq(s.faqs.question, "Quando meu pedido é confirmado?"));
+    await db.update(s.faqs).set({
+      question: "As peças têm reposição?",
+      answer: "A maioria das peças é única: temos uma unidade de cada cor e tamanho. Por isso, quando gostar de uma peça, envie o pedido pelo WhatsApp o quanto antes.",
+    }).where(eq(s.faqs.question, "Por quanto tempo a peça fica reservada?"));
+  },
+};
