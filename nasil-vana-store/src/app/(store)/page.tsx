@@ -1,3 +1,4 @@
+import { paymentsConfigured } from "@/lib/env";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -154,7 +155,7 @@ async function Home() {
         <div className="marquee-track flex w-max animate-[marquee_38s_linear_infinite] whitespace-nowrap">
           {[0, 1].map((k) => (
             <div key={k} className="flex items-center">
-              {[...categoryCards.map((c) => c.name), ...brand.marquee, `${s.addressCity}, ${s.addressState}`, "Compra online segura"].map((t, i) => (
+              {[...categoryCards.map((c) => c.name), ...brand.marquee, `${s.addressCity}, ${s.addressState}`, paymentsConfigured ? "Compra online segura" : "Pedido pelo WhatsApp"].map((t, i) => (
                 <span key={`${k}-${i}`} className="flex items-center">
                   <span className="serif px-8 text-2xl italic sm:text-3xl">{t}</span>
                   <span className="h-1.5 w-1.5 rotate-45 bg-suede" />
@@ -398,7 +399,9 @@ async function Home() {
       <section className="mx-auto max-w-[1600px] px-[var(--gutter)] pt-24" aria-label="Por que comprar aqui">
         <ul className="grid gap-px bg-line sm:grid-cols-2 lg:grid-cols-4">
           {[
-            { icon: <IconLock size={22} />, t: "Pagamento seguro", d: "Pix e cartão pelo Mercado Pago. Não temos acesso aos dados do seu cartão.", href: "/perguntas-frequentes" },
+            paymentsConfigured
+              ? { icon: <IconLock size={22} />, t: "Pagamento seguro", d: "Pix e cartão pelo Mercado Pago. Não temos acesso aos dados do seu cartão.", href: "/perguntas-frequentes" }
+              : { icon: <IconLock size={22} />, t: "Pedido pelo WhatsApp", d: "Escolha as peças e envie o pedido. A loja confirma e combina pagamento e entrega com você.", href: wa ?? "/contato", external: Boolean(wa) },
             { icon: <IconReturn size={22} />, t: "7 dias para desistir", d: "Direito de arrependimento em compras online, com reembolso integral.", href: "/trocas-e-devolucoes" },
             wa
               ? { icon: <IconChat size={22} />, t: "Atendimento próximo", d: "Dúvida de tamanho ou combinação? Fale com a gente pelo WhatsApp.", href: wa, external: true }

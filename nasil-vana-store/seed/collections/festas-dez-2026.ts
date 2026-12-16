@@ -119,3 +119,17 @@ export const COLLECTION = {
     }
   },
 };
+
+/** Pagamento agora é combinado pelo WhatsApp: ajusta as perguntas frequentes que falavam do Mercado Pago. */
+export const FAQ_WHATSAPP = {
+  key: "faq-pagamento-whatsapp",
+  crops: [],
+  colors: [],
+  products: [],
+  apply: async (db: Db) => {
+    await db.update(s.faqs).set({
+      answer: "Você escolhe as peças no site e envia o pedido pelo WhatsApp. A loja confirma se a peça está disponível e combina com você o pagamento (Pix ou cartão) e a entrega.",
+    }).where(eq(s.faqs.question, "Quais formas de pagamento são aceitas?"));
+    await db.update(s.faqs).set({ active: false }).where(eq(s.faqs.question, "Meus dados de cartão ficam salvos na loja?"));
+  },
+};

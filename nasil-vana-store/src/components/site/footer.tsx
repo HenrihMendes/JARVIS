@@ -7,6 +7,7 @@ import { getCategories } from "@/lib/catalog";
 import { whatsappLink } from "@/lib/br";
 import { CookiePrefsLink } from "./cookie-consent";
 import { brand, waGreeting } from "@/brand";
+import { paymentsConfigured } from "@/lib/env";
 
 export async function Footer() {
   const [settings, categories] = await Promise.all([getSettings(), getCategories()]);
@@ -67,7 +68,10 @@ export async function Footer() {
 
         <div className="mt-20 flex flex-col gap-6 border-t border-paper/15 py-8 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3 text-[0.8125rem] text-paper/70">
-            <IconLock size={16} /> Pagamento processado com segurança pelo Mercado Pago · Pix e cartão
+            <IconLock size={16} />{" "}
+            {paymentsConfigured
+              ? "Pagamento processado com segurança pelo Mercado Pago · Pix e cartão"
+              : "Pedido pelo WhatsApp: a loja confirma a peça e combina pagamento e entrega com você"}
           </div>
           <div className="flex items-center gap-2">
             {wa && (
