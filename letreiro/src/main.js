@@ -64,28 +64,22 @@ function igniteCSS() {
 }
 igniteCSS();
 
-/* ---------- letreiro 3D (só em aparelho que aguenta) ---------- */
-function canDo3D() {
-  if (reduced) return false;
-  const c = navigator.connection;
-  if (c && (c.saveData || /2g/.test(c.effectiveType || ""))) return false;
-  if ((navigator.hardwareConcurrency || 4) < 4) return false;
-  if (navigator.deviceMemory && navigator.deviceMemory < 3) return false;
-  try {
-    const t = document.createElement("canvas");
-    if (!(t.getContext("webgl2") || t.getContext("webgl"))) return false;
-  } catch {
-    return false;
+/* ---------- letreiro inclina com o dedo / mouse ---------- */
+const hero = $(".hero");
+setTimeout(() => hero.classList.add("is-lit"), reduced ? 0 : 1500);
+if (!reduced) {
+  const rx = gsap.quickTo(sign, "rotationX", { duration: 0.9, ease: "power3" });
+  const ry = gsap.quickTo(sign, "rotationY", { duration: 0.9, ease: "power3" });
+  if (fine) {
+    addEventListener("pointermove", (e) => {
+      ry((e.clientX / innerWidth - 0.5) * 18);
+      rx(-(e.clientY / innerHeight - 0.5) * 10);
+    }, { passive: true });
+  } else {
+    gsap.fromTo(sign, { rotationX: -3 }, { rotationX: 4, duration: 4.1, ease: "sine.inOut", yoyo: true, repeat: -1 });
+    gsap.fromTo(sign, { rotationY: -7 }, { rotationY: 7, duration: 3.2, ease: "sine.inOut", yoyo: true, repeat: -1 });
   }
-  return true;
-}
-if (canDo3D()) {
-  const start = () =>
-    import("./sign3d.js")
-      .then((m) => m.mountSign($("[data-gl]"), $(".hero")))
-      .catch(() => {});
-  if (document.readyState === "complete") setTimeout(start, 300);
-  else addEventListener("load", () => setTimeout(start, 300), { once: true });
+  gsap.to(sign, { yPercent: -30, opacity: 0.25, ease: "none", scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true } });
 }
 
 /* ---------- abertura entra ---------- */
@@ -150,6 +144,9 @@ if (reduced) {
     .set(you, { display: "block" })
     .fromTo(you, { opacity: 0, y: -20, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: "back.out(1.6)" })
     .to(res, { opacity: 0.55, duration: 0.5 }, "<")
+    .fromTo(".res__tap", { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: 0.35 })
+    .to(".res__acts span:first-child", { scale: 0.92, duration: 0.15, yoyo: true, repeat: 1 })
+    .to(".res__tap", { opacity: 0, scale: 0.6, duration: 0.3 })
     .to({}, { duration: 0.6 });
 }
 
