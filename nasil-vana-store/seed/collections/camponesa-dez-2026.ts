@@ -44,7 +44,7 @@ export const COLORS: { name: string; hex?: string; swatch?: string }[] = [
 export const PRODUCT: SeedProduct = {
   slug: "vestido-estilo-camponesa",
   name: "Vestido Estilo Camponesa",
-  subtitle: "Midi de viscose · mangas bufantes · 10 cores",
+  subtitle: "Midi de viscose · mangas bufantes · várias cores",
   category: "vestidos",
   status: "active",
   price: 15000,
@@ -98,5 +98,55 @@ export const COLLECTION = {
       }
       await db.update(s.products).set({ fitNotes: "Tamanhos P e M.", internalNotes: NOTE }).where(eq(s.products.id, amarelo.id));
     }
+  },
+};
+
+/** Mais 5 cores do Vestido Estilo Camponesa, enviadas depois: entram no mesmo produto. */
+const MAIS: [string, string][] = [
+  ["branco-floral", "Branco floral"],
+  ["verde-listrado", "Verde listrado"],
+  ["preto-floral", "Preto floral"],
+  ["petroleo", "Verde petróleo floral"],
+  ["vinho", "Vinho floral"],
+];
+
+export const MAIS_CROPS: Crop[] = MAIS.flatMap(([k]) => [
+  c(`camponesa-${k}`, `poster-camponesa-${k}.jpg`, 0, 0, 520, 1448),
+  c(`camponesa-${k}-costas`, `poster-camponesa-${k}.jpg`, 538, 462, 785, 955),
+]);
+
+export const CAMPONESA_MAIS_CORES = {
+  key: "camponesa-mais-cores",
+  crops: MAIS_CROPS,
+  colors: [
+    { name: "Branco floral", swatch: "radial-gradient(circle at 35% 35%, #7fa37a 0 18%, transparent 19%), radial-gradient(circle at 70% 70%, #e9b48a 0 15%, transparent 16%), #f7f5ef" },
+    { name: "Verde listrado", swatch: "repeating-linear-gradient(90deg, #6f9a5a 0 5px, #f2f2ea 5px 6px)" },
+    { name: "Preto floral", swatch: "radial-gradient(circle at 35% 35%, #f1e4d4 0 18%, transparent 19%), radial-gradient(circle at 70% 70%, #d98a8a 0 14%, transparent 15%), #151515" },
+    { name: "Verde petróleo floral", swatch: "radial-gradient(circle at 35% 35%, #efe3c2 0 18%, transparent 19%), radial-gradient(circle at 70% 70%, #efe3c2 0 14%, transparent 15%), #12423f" },
+    { name: "Vinho floral", swatch: "radial-gradient(circle at 35% 35%, #f0c9cc 0 18%, transparent 19%), radial-gradient(circle at 70% 70%, #f0c9cc 0 14%, transparent 15%), #6b1530" },
+  ],
+  products: [] as SeedProduct[],
+  apply: async (db: Db) => {
+    const [prod] = await db.select().from(s.products).where(eq(s.products.slug, "vestido-estilo-camponesa"));
+    if (!prod) return;
+    const [unico] = await db.select().from(s.sizes).where(eq(s.sizes.label, "Único"));
+    const vs = await db.select().from(s.productVariants).where(eq(s.productVariants.productId, prod.id));
+    const imgs = await db.select().from(s.productImages).where(eq(s.productImages.productId, prod.id));
+    const baseSku = vs[0]?.sku ?? "NV-VEC";
+    let order = imgs.length;
+    for (const [i, [k, color]] of MAIS.entries()) {
+      const [cor] = await db.select().from(s.colors).where(eq(s.colors.name, color));
+      if (!cor) continue;
+      await db.insert(s.productVariants).values({
+        productId: prod.id, colorId: cor.id, sizeId: unico?.id ?? null, sku: `${baseSku}-M${i + 1}`, stock: 1,
+      }).onConflictDoNothing();
+      for (const out of [`camponesa-${k}`, `camponesa-${k}-costas`]) {
+        const [m] = await db.select().from(s.media).where(eq(s.media.key, `media/seed-${out}`));
+        if (!m) continue;
+        await db.update(s.media).set({ alt: out.endsWith("costas") ? `Costas do vestido estilo camponesa ${color.toLowerCase()}` : `Modelo vestindo vestido estilo camponesa ${color.toLowerCase()}` }).where(eq(s.media.id, m.id));
+        await db.insert(s.productImages).values({ productId: prod.id, mediaId: m.id, colorId: cor.id, sortOrder: order++ });
+      }
+    }
+    await db.update(s.products).set({ subtitle: "Midi de viscose · mangas bufantes · 15 cores" }).where(eq(s.products.id, prod.id));
   },
 };

@@ -10,7 +10,7 @@ import { CROPS as NV_CROPS } from "./crops";
 import * as gs from "./brands/girassol/catalog";
 import { CROPS as GS_CROPS } from "./brands/girassol/crops";
 import { COLLECTION as NV_FESTAS, CROPS as NV_FESTAS_CROPS, FAQ_WHATSAPP, FAQ_WHATSAPP_2 } from "./collections/festas-dez-2026";
-import { COLLECTION as NV_CAMPONESA, CROPS as NV_CAMPONESA_CROPS } from "./collections/camponesa-dez-2026";
+import { COLLECTION as NV_CAMPONESA, CROPS as NV_CAMPONESA_CROPS, CAMPONESA_MAIS_CORES, MAIS_CROPS as NV_CAMPONESA_MAIS_CROPS } from "./collections/camponesa-dez-2026";
 import { COLLECTION as NV_PECAS_DEZ, WHATSAPP_LOJA, INDIANO_TAMANHO } from "./collections/pecas-unicas-dez-2026";
 import { COLLECTION as NV_VERAO_2026, VITRINE as NV_VERAO_2026_VITRINE, PLUS_SIZE_LIBERADO } from "./collections/verao-2026";
 
@@ -50,8 +50,8 @@ const city = `${brand.city}`;
 
 const NASILVANA: BrandSeed = {
   originalsDir: "seed/originals",
-  crops: [...NV_CROPS, ...NV_VERAO_2026.crops, ...NV_PECAS_DEZ.crops, ...NV_FESTAS_CROPS, ...NV_CAMPONESA_CROPS],
-  collections: [NV_VERAO_2026, NV_VERAO_2026_VITRINE, PLUS_SIZE_LIBERADO, NV_PECAS_DEZ, WHATSAPP_LOJA, INDIANO_TAMANHO, NV_FESTAS, FAQ_WHATSAPP, FAQ_WHATSAPP_2, NV_CAMPONESA],
+  crops: [...NV_CROPS, ...NV_VERAO_2026.crops, ...NV_PECAS_DEZ.crops, ...NV_FESTAS_CROPS, ...NV_CAMPONESA_CROPS, ...NV_CAMPONESA_MAIS_CROPS],
+  collections: [NV_VERAO_2026, NV_VERAO_2026_VITRINE, PLUS_SIZE_LIBERADO, NV_PECAS_DEZ, WHATSAPP_LOJA, INDIANO_TAMANHO, NV_FESTAS, FAQ_WHATSAPP, FAQ_WHATSAPP_2, NV_CAMPONESA, CAMPONESA_MAIS_CORES],
   categories: nv.SEED_CATEGORIES,
   colors: nv.SEED_COLORS,
   sizes: nv.SEED_SIZES,
